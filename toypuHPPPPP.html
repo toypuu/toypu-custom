@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOYPU CUSTOM | Official Simulator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Montserrat:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050505;
+            --text: #ffffff;
+            --tiffany: #81D8D0;
+            --neon: #FFFF33;
+            --border: #222222;
+        }
+
+        * { box-sizing: border-box; scroll-behavior: smooth; }
+        body { background-color: var(--bg); color: var(--text); font-family: 'Montserrat', sans-serif; margin: 0; }
+
+        /* ヘッダー */
+        header {
+            padding: 20px 50px; display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--border); position: sticky; top: 0; background: rgba(5,5,5,0.9); backdrop-filter: blur(15px); z-index: 1000;
+        }
+        .logo { font-family: 'Luckiest Guy', cursive; font-size: 2rem; color: var(--tiffany); text-shadow: 2px 2px var(--neon); text-decoration: none; }
+        nav a { color: var(--text); text-decoration: none; margin-left: 30px; font-size: 0.8rem; font-weight: 700; letter-spacing: 2px; }
+
+        /* メインレイアウト */
+        .container { display: flex; max-width: 1400px; margin: 0 auto; padding: 40px; gap: 50px; }
+
+        /* 左：シミュレーター（ここをコントローラー画像ベースに） */
+        .preview-section {
+            flex: 1.2; position: sticky; top: 120px; height: 600px;
+            background: radial-gradient(circle, #1a1a1a, #000); border: 1px solid var(--border); border-radius: 30px;
+            display: flex; justify-content: center; align-items: center; overflow: hidden;
+        }
+
+        .controller-display {
+            position: relative; width: 500px; height: 350px;
+            transform-style: preserve-3d; transition: transform 0.1s;
+        }
+
+        /* パーツごとのレイヤー画像（白ベースの透過PNGを想定） */
+        .part-layer {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-size: contain; background-repeat: no-repeat; background-position: center;
+            transition: filter 0.4s ease;
+        }
+
+        /* 現状は画像URLがないため、プレースホルダーとして「コントローラーの形」を維持 */
+        .part-layer.shell { z-index: 10; filter: drop-shadow(0 0 10px rgba(0,0,0,0.5)); }
+        .part-layer.buttons { z-index: 20; }
+        .part-layer.sticks { z-index: 25; }
+
+        /* 右：UI */
+        .ui-section { flex: 1; padding-bottom: 100px; }
+        .config-card { background: #111; border: 1px solid var(--border); padding: 25px; border-radius: 20px; margin-bottom: 20px; }
+        .group-title { font-size: 0.7rem; letter-spacing: 3px; color: var(--tiffany); margin-bottom: 15px; display: block; font-weight: 900; }
+
+        .hw-grid { display: flex; gap: 10px; margin-bottom: 20px; }
+        .hw-btn { padding: 10px 15px; background: #222; border: 1px solid #444; color: #fff; cursor: pointer; border-radius: 5px; font-size: 0.7rem; font-weight: 900; }
+        .hw-btn.active { background: var(--tiffany); color: #000; border-color: var(--tiffany); }
+
+        .color-grid { display: flex; gap: 12px; flex-wrap: wrap; }
+        .color-node { width: 35px; height: 35px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: 0.2s; }
+        .color-node.active { border-color: #fff; transform: scale(1.1); box-shadow: 0 0 10px var(--tiffany); }
+
+        .price-footer {
+            position: sticky; bottom: 20px; background: var(--tiffany); padding: 20px 40px;
+            border-radius: 50px; color: #000; display: flex; justify-content: space-between; align-items: center; font-weight: 900;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="#" class="logo">TOYPU CUSTOM</a>
+    <nav>
+        <a href="#simulator">SIMULATOR</a>
+        <a href="#gallery">GALLERY</a>
+        <a href="#contact">CONTACT</a>
+    </nav>
+</header>
+
+<div class="container" id="simulator">
+    <div class="preview-section" id="stage">
+        <div class="controller-display" id="controller">
+            <img src="https://i.ibb.co/N1pXvjG/ps5-shell-base.png" class="part-layer shell" id="part-shell" alt="Shell">
+            <img src="https://i.ibb.co/FHg8yvH/ps5-buttons.png" class="part-layer buttons" id="part-buttons" alt="Buttons">
+            <img src="https://i.ibb.co/vYV077K/ps5-sticks.png" class="part-layer sticks" id="part-sticks" alt="Sticks">
+        </div>
+    </div>
+
+    <div class="ui-section">
+        <h1 style="font-family:'Luckiest Guy'; font-size: 3rem; margin: 0;">DESIGN YOURS.</h1>
+        <p style="color: #666; margin-bottom: 40px;">Hardware: <span id="current-hw" style="color:var(--tiffany)">PS5 (DualSense)</span></p>
+
+        <div class="config-card">
+            <span class="group-title">SELECT HARDWARE</span>
+            <div class="hw-grid">
+                <button class="hw-btn active">PS5</button>
+                <button class="hw-btn">PS4</button>
+                <button class="hw-btn">XBOX</button>
+                <button class="hw-btn">SWITCH</button>
+            </div>
+        </div>
+
+        <div class="config-card">
+            <span class="group-title">FRONT SHELL</span>
+            <div class="color-grid" data-target="part-shell">
+                <div class="color-node active" style="background:#FFFFFF" data-filter="none"></div>
+                <div class="color-node" style="background:#111" data-filter="brightness(0.2)"></div>
+                <div class="color-node" style="background:#81D8D0" data-filter="sepia(1) saturate(5) hue-rotate(130deg)"></div>
+                <div class="color-node" style="background:#FF5555" data-filter="sepia(1) saturate(10) hue-rotate(320deg)"></div>
+            </div>
+        </div>
+
+        <div class="config-card">
+            <span class="group-title">BUTTONS</span>
+            <div class="color-grid" data-target="part-buttons">
+                <div class="color-node active" style="background:#333" data-filter="none"></div>
+                <div class="color-node" style="background:#81D8D0" data-filter="sepia(1) saturate(5) hue-rotate(130deg)"></div>
+            </div>
+        </div>
+
+        <div class="price-footer">
+            <span>TOTAL: ¥24,800</span>
+            <button style="background:#000; color:#fff; border:none; padding:10px 20px; border-radius:20px; font-weight:900; cursor:pointer;">ADD TO CART</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 色変更（CSSフィルターによるシミュレーション）
+    const colorNodes = document.querySelectorAll('.color-node');
+    colorNodes.forEach(node => {
+        node.addEventListener('click', () => {
+            const parent = node.parentElement;
+            parent.querySelector('.active').classList.remove('active');
+            node.classList.add('active');
+
+            const targetId = parent.dataset.target;
+            const filterValue = node.dataset.filter;
+            document.getElementById(targetId).style.filter = filterValue;
+        });
+    });
+
+    // 3Dマウスギミック
+    const stage = document.getElementById('stage');
+    const controller = document.getElementById('controller');
+    stage.addEventListener('mousemove', (e) => {
+        const rect = stage.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        controller.style.transform = `rotateX(${y * -25}deg) rotateY(${x * 25}deg)`;
+    });
+</script>
+
+</body>
+</html>
